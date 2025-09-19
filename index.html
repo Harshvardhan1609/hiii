@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VitaWatch - AI-Powered Health Monitoring</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/assets/logo.png" type="image/png">
+    <style>
+        :root {
+            --primary: #5B86E5;
+            --accent: #36D1DC;
+            --background: #0F172A;
+            --surface: #111827;
+            --text: #E5E7EB;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo p {
+            color: #94A3B8;
+            font-size: 1rem;
+        }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .role-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .role-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .role-card.selected {
+            border-color: var(--primary);
+            background: rgba(91, 134, 229, 0.1);
+        }
+
+        .role-card i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        .role-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .role-card p {
+            font-size: 0.85rem;
+            color: #94A3B8;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(91, 134, 229, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .otp-section {
+            display: none;
+        }
+
+        .privacy-notice {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: #94A3B8;
+        }
+
+        .privacy-notice a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--error);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.5rem;
+            }
+            
+            .role-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>VitaWatch</h1>
+            <p>AI-Powered Health Monitoring</p>
+        </div>
+
+        <div class="login-section" id="loginSection">
+            <div class="role-selector">
+                <div class="role-card" data-role="patient">
+                    <i>🩺</i>
+                    <h3>Patient</h3>
+                    <p>Monitor your health metrics</p>
+                </div>
+                <div class="role-card" data-role="doctor">
+                    <i>👨‍⚕️</i>
+                    <h3>Doctor</h3>
+                    <p>Manage patient data</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="Enter your email">
+            </div>
+
+            <button class="btn btn-primary" id="continueBtn">Continue</button>
+        </div>
+
+        <div class="otp-section" id="otpSection">
+            <div class="form-group">
+                <label for="otp">Enter OTP</label>
+                <input type="text" id="otp" placeholder="Enter 6-digit code" maxlength="6">
+            </div>
+
+            <button class="btn btn-primary" id="verifyBtn">Verify & Login</button>
+            <button class="btn btn-secondary" id="backBtn" style="margin-top: 0.5rem;">Back</button>
+        </div>
+
+        <div class="privacy-notice">
+            <p>By continuing, you agree to our <a href="#">Privacy Policy</a> and <a href="#">Terms of Service</a>. Your health data is encrypted and never shared without your consent.</p>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // DOM Elements
+        const loginSection = document.getElementById('loginSection');
+        const otpSection = document.getElementById('otpSection');
+        const roleCards = document.querySelectorAll('.role-card');
+        const continueBtn = document.getElementById('continueBtn');
+        const verifyBtn = document.getElementById('verifyBtn');
+        const backBtn = document.getElementById('backBtn');
+        const emailInput = document.getElementById('email');
+        const otpInput = document.getElementById('otp');
+        const toast = document.getElementById('toast');
+
+        // State
+        let selectedRole = null;
+        let userEmail = '';
+
+        // Role Selection
+        roleCards.forEach(card => {
+            card.addEventListener('click', () => {
+                roleCards.forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedRole = card.dataset.role;
+            });
+        });
+
+        // Continue Button
+        continueBtn.addEventListener('click', () => {
+            userEmail = emailInput.value.trim();
+            
+            if (!selectedRole) {
+                showToast('Please select a role', 'error');
+                return;
+            }
+            
+            if (!userEmail || !isValidEmail(userEmail)) {
+                showToast('Please enter a valid email', 'error');
+                return;
+            }
+
+            // Show OTP section
+            loginSection.style.display = 'none';
+            otpSection.style.display = 'block';
+            
+            // Generate mock OTP
+            const mockOTP = Math.floor(100000 + Math.random() * 900000);
+            console.log(`Mock OTP for ${userEmail}: ${mockOTP}`);
+            showToast(`OTP sent to ${userEmail}`, 'success');
+        });
+
+        // Back Button
+        backBtn.addEventListener('click', () => {
+            otpSection.style.display = 'none';
+            loginSection.style.display = 'block';
+        });
+
+        // Verify Button
+        verifyBtn.addEventListener('click', () => {
+            const enteredOTP = otpInput.value.trim();
+            
+            if (enteredOTP.length !== 6 || !/^\d+$/.test(enteredOTP)) {
+                showToast('Please enter a valid 6-digit OTP', 'error');
+                return;
+            }
+
+            // Mock verification (in real app, this would call an API)
+            setTimeout(() => {
+                showToast('Login successful!', 'success');
+                
+                // Store session data
+                localStorage.setItem('vitaWatchUser', JSON.stringify({
+                    email: userEmail,
+                    role: selectedRole,
+                    loggedIn: true,
+                    timestamp: new Date().toISOString()
+                }));
+
+                // Redirect based on role
+                setTimeout(() => {
+                    if (selectedRole === 'patient') {
+                        window.location.href = '/patient.html';
+                    } else {
+                        window.location.href = '/doctor.html';
+                    }
+                }, 1500);
+            }, 1000);
+        });
+
+        // Utility Functions
+        function isValidEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function showToast(message, type) {
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // PWA Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(registration => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch(registrationError => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
